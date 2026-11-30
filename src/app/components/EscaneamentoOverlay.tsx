@@ -30,8 +30,14 @@ const ESTILOS = `
 // Simulação do escaneamento de um produto: um card sobre a tela do PDV com um
 // código de barras e um laser vermelho que o varre duas vezes; ao terminar,
 // aparece o check verde com "Produto identificado" (o código continua preto)
-// e o card chama onConcluido para o fluxo seguir.
-export function EscaneamentoOverlay({ onConcluido }: { onConcluido: () => void }) {
+// e o card chama onConcluido para o fluxo seguir. Em Registro de Itens de
+// Pedidos, o código lido é o da filipeta de ofertas.
+const TEXTOS = {
+  produto: { lendo: "Escaneando produto...", lido: "Produto identificado" },
+  filipeta: { lendo: "Escaneando filipeta...", lido: "Filipeta identificada" },
+};
+
+export function EscaneamentoOverlay({ onConcluido, objeto = "produto" }: { onConcluido: () => void; objeto?: keyof typeof TEXTOS }) {
   const [lido, setLido] = useState(false);
   useEffect(() => {
     const timers = [
@@ -72,12 +78,12 @@ export function EscaneamentoOverlay({ onConcluido }: { onConcluido: () => void }
                 <Check size={20} className="text-[#00ae8e]" strokeWidth={2.2} />
               </div>
               <p className="font-['Nunito_Sans',sans-serif] font-bold text-[20px] leading-[1.2] text-[#00ae8e]" style={fontVariation}>
-                Produto identificado
+                {TEXTOS[objeto].lido}
               </p>
             </>
           ) : (
             <p className="font-['Nunito_Sans',sans-serif] font-bold text-[20px] leading-[1.2] text-[#404040]" style={fontVariation}>
-              Escaneando produto...
+              {TEXTOS[objeto].lendo}
             </p>
           )}
         </div>

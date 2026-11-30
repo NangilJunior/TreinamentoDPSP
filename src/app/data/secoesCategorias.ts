@@ -55,7 +55,7 @@ export const secoesCategorias: CategoriaSecaoData[] = [
     cards: [
       {
         titulo: "Registro de Itens de Pedidos",
-        descricao: "Quando o cliente solicita produtos ao farmacêutico, o profissional pode registrá-los em um pedido vinculado ao CPF do cliente. Ao chegar ao caixa, o cliente informa seu CPF para que o operador localize o pedido. Os itens são carregados automaticamente na tela, sem a necessidade de escanear ou digitar seus códigos de barras. O operador pode então seguir para a etapa de pagamento e finalizar a venda.",
+        descricao: "Quando o cliente solicita produtos ao farmacêutico, o profissional pode registrá-los em um pedido vinculado ao CPF do cliente. Ao chegar ao caixa, o pedido pode ser localizado de três formas: o cliente digita o seu CPF no pinpad, o operador escaneia a filipeta de ofertas ou digita o CPF informado pelo cliente. Os itens são carregados automaticamente na tela, sem a necessidade de escanear ou digitar seus códigos de barras. O operador pode então seguir para a etapa de pagamento e finalizar a venda.",
         slug: "registro-de-itens-de-pedidos"
       }
     ]
