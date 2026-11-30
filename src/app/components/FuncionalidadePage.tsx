@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router";
-import { FileBadge2, Coins, UserMinus, CirclePower, UserRound } from "lucide-react";
+import { FileBadge2, Coins, UserMinus, CirclePower, UserRound, MonitorSmartphone } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Frame19675 from "../../imports/Frame19675/Frame19675";
 import ProfileMenu from "./ProfileMenu";
@@ -197,7 +197,7 @@ const funcionalidadesContent: Record<string, FuncionalidadeContent> = {
   },
   "encantometro": {
     titulo: "Encantômetro",
-    conteudo: "Antes ou durante a venda, o cliente pode avaliar sua experiência de atendimento no Encantômetro, atribuindo uma nota de 1 a 5 estrelas. O operador deve apenas orientá-lo sobre a possibilidade de realizar a avaliação, caso queira. Quando a nota indicar insatisfação, o cliente poderá selecionar uma das opções disponíveis para informar o motivo.",
+    conteudo: "Antes ou durante a venda, o cliente pode avaliar sua experiência de atendimento no Encantômetro, atribuindo uma nota de 1 a 5 estrelas. Conforme a loja, a avaliação é feita na tela do Encantômetro ou no pinpad. O operador deve apenas orientá-lo sobre a possibilidade de realizar a avaliação, caso queira. Quando a nota indicar insatisfação, o cliente poderá selecionar uma das opções disponíveis para informar o motivo.",
     hasPDV: true
   },
   "fechamento-de-caixa": {
@@ -473,7 +473,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
   // Operador reserva os steps 125 a 128 e Fechamento de Caixa (que inclui o
   // Fechamento Z) os steps 129 a 134, exibindo a tela "Entrada de Operador
   // ou Fechamento" já nas boas-vindas.
-  const proximaEtapaAposBoasVindas = isEstorno ? 76 : isTrocaDeMercadoria ? 90 : isReimpressaoDeComprovantes ? 102 : isDetalheDaVenda ? 110 : isLeituraX ? 115 : isSaidaDoOperador ? 125 : isFechamentoDeCaixa ? 129 : isEncantometro ? 135 : isPbm ? 137 : isPosVenda || isConsultasERelatorios || isEncerramentoDaOperacao ? 10 : isCancelamentoParcial ? 52 : isCancelamentoTotal ? 63 : isDdg ? 68 : isFormasDePagamento ? 21 : isEnvioImpressaoCupom ? 31 : isRegistroDeItensDePedidos ? 150 : isLocalizarPedidoDoDelivery ? 38 : isClienteCadastrado ? 146 : pulaTelaLimiteCaixa ? 2 : 1;
+  const proximaEtapaAposBoasVindas = isEstorno ? 76 : isTrocaDeMercadoria ? 90 : isReimpressaoDeComprovantes ? 102 : isDetalheDaVenda ? 110 : isLeituraX ? 115 : isSaidaDoOperador ? 125 : isFechamentoDeCaixa ? 129 : isEncantometro ? 155 : isPbm ? 137 : isPosVenda || isConsultasERelatorios || isEncerramentoDaOperacao ? 10 : isCancelamentoParcial ? 52 : isCancelamentoTotal ? 63 : isDdg ? 68 : isFormasDePagamento ? 21 : isEnvioImpressaoCupom ? 31 : isRegistroDeItensDePedidos ? 150 : isLocalizarPedidoDoDelivery ? 38 : isClienteCadastrado ? 146 : pulaTelaLimiteCaixa ? 2 : 1;
   const valorAlvo = isSuprimentoAdicional ? 20000 : 100000;
   const [isTrainingMode, setIsTrainingMode] = useState(false);
   // Escala o PDV em tela cheia (1280×800) durante o treinamento para caber em
@@ -940,7 +940,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
       (isDetalheDaVenda && [111, 114].includes(tutorialStep)) ||
       etapaLeituraX >= 2 ||
       (isSaidaDoOperador && [127, 128].includes(tutorialStep)) ||
-      (isEncantometro && [135, 136].includes(tutorialStep)) ||
+      (isEncantometro && [135, 136, 155].includes(tutorialStep)) ||
       (isRegistroDeItensDePedidos && [145, 150, 151, 152, 153, 154].includes(tutorialStep)) ||
       (isPbm && [141, 142, 143].includes(tutorialStep)) ||
       (isFechamentoDeCaixa && [131, 132, 134].includes(tutorialStep)) ||
@@ -1988,6 +1988,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
               else if (isSaidaDoOperador && tutorialStep === 128) { setTutorialStep(10); }
               else if (isFechamentoDeCaixa && tutorialStep === 134) { setTutorialStep(10); }
               else if (isEncantometro && tutorialStep === 136) { setTutorialStep(10); }
+              else if (isEncantometro && tutorialStep === 155) { setTutorialStep(135); }
               else if (isPbm && tutorialStep === 141) { setTutorialStep(142); }
               else if (isPbm && tutorialStep === 143) { setTutorialStep(10); }
               else if (isRegistroDeItensDePedidos && tutorialStep === 145) { setTutorialStep(10); }
@@ -3326,10 +3327,11 @@ function PDVSimulator({ slug }: { slug?: string }) {
 
       {/* Fluxo do Encantômetro - telas operadas pelo cliente, animadas
           automaticamente (passo 135) até a conclusão (passo 136). As
-          boas-vindas (passo 0) já exibem a primeira tela do fluxo. */}
-      {isEncantometro && [0, 135, 136].includes(tutorialStep) && (
+          boas-vindas (passo 0) e a apresentação dos modelos (passo 155) já
+          exibem a primeira tela do fluxo. */}
+      {isEncantometro && [0, 135, 136, 155].includes(tutorialStep) && (
         <div className="absolute inset-0 isolate rounded-[20px] overflow-hidden">
-          <EncantometroScreen fase={tutorialStep === 0 ? "inicial" : tutorialStep === 136 ? "obrigado" : encantometroFase} />
+          <EncantometroScreen fase={tutorialStep === 0 || tutorialStep === 155 ? "inicial" : tutorialStep === 136 ? "obrigado" : encantometroFase} />
         </div>
       )}
 
@@ -4754,6 +4756,26 @@ function PDVSimulator({ slug }: { slug?: string }) {
             </div>
           )}
 
+          {/* Banner Modelos do Encantômetro (passo 155): a avaliação pode ser
+              feita na tela do Encantômetro ou no pinpad, conforme a loja. */}
+          {isEncantometro && tutorialStep === 155 && (
+            <div className="fade-in-delay relative flex items-center gap-[24px] w-full px-[32px] py-[20px] rounded-[14px] overflow-hidden border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+              style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
+              <div className="absolute left-0 top-0 bottom-0 w-[4px] bg-white/60 rounded-l-[14px]" />
+              <div className="shrink-0 flex items-center justify-center w-[44px] h-[44px] rounded-full ml-[8px] bg-white/10 border border-white/20">
+                <MonitorSmartphone size={20} className="text-white" />
+              </div>
+              <div className="flex flex-col gap-[4px]">
+                <p className="font-['Nunito_Sans',sans-serif] font-bold text-[20px] text-white leading-tight" style={{ fontVariationSettings: "'YTLC' 500, 'wdth' 100" }}>
+                  Tela do Encantômetro ou pinpad
+                </p>
+                <p className="font-['Nunito_Sans',sans-serif] text-[20px] text-white/60 leading-snug" style={{ fontVariationSettings: "'YTLC' 500, 'wdth' 100" }}>
+                  Conforme a loja, a avaliação pode ser feita na tela do Encantômetro, como neste exemplo, ou no pinpad. Em ambos os modelos, cabe ao operador apenas orientar o cliente. Clique em <span className="font-bold text-white">Próximo</span> para acompanhar a avaliação.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Banner Ação do Cliente - Encantômetro (passo 135): as telas são
               operadas pelo cliente; ao operador cabe apenas orientá-lo.
               Também no passo 148 de Cliente Cadastrado e Não Cadastrado e no
@@ -5058,7 +5080,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
           <button
             data-tutorial-nav="proximo"
             onClick={handleProximo}
-            className={`flex items-center gap-[8px] px-[20px] h-[44px] rounded-[8px] transition-all ${rotuloProximo === "Concluir" ? "bg-[#2258e6] hover:bg-[#1a47b8] border border-[#2258e6] text-white" : "bg-white/15 hover:bg-white/25 border border-white/20 text-white/80 hover:text-white"} ${((showAberturaLogin || showAberturaAutorizacao || showAberturaIdentificacao || tutorialStep === 1 || tutorialStep === 9 || (isClienteCadastrado && (tutorialStep === 12 || tutorialStep === 14 || tutorialStep === 146 || tutorialStep === 147)) || (isRegistroDeProdutos && (tutorialStep === 15 || tutorialStep === 17 || tutorialStep === 20)) || (isFormasDePagamento && (tutorialStep === 26 || tutorialStep === 27 || tutorialStep === 28)) || (isEnvioImpressaoCupom && tutorialStep === 34) || (isLocalizarPedidoDoDelivery && tutorialStep === 40) || (isConvenio && (tutorialStep === 44 || tutorialStep === 45 || tutorialStep === 46)) || ((isLiberacaoComReceita || isLiberacaoManual) && tutorialStep === 48) || (isConsultaDePreco && tutorialStep === 51) || (isCancelamentoParcial && (tutorialStep === 56 || tutorialStep === 58 || tutorialStep === 62)) || (isCancelamentoTotal && tutorialStep === 67) || (isDdg && tutorialStep === 75) || (isEstorno && [83, 87, 89].includes(tutorialStep)) || (isTrocaDeMercadoria && (tutorialStep === 98 || tutorialStep === 101)) || (isReimpressaoDeComprovantes && tutorialStep === 109) || (isDetalheDaVenda && tutorialStep === 114) || etapaLeituraX === 4 || (isSaidaDoOperador && tutorialStep === 128) || (isFechamentoDeCaixa && tutorialStep === 134) || (isEncantometro && tutorialStep === 136) || (isPbm && (tutorialStep === 141 || tutorialStep === 143)) || (isRegistroDeItensDePedidos && [150, 152, 154].includes(tutorialStep)))) && !(bannerConclusaoVisivel && rotuloProximo === "Concluir") ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`flex items-center gap-[8px] px-[20px] h-[44px] rounded-[8px] transition-all ${rotuloProximo === "Concluir" ? "bg-[#2258e6] hover:bg-[#1a47b8] border border-[#2258e6] text-white" : "bg-white/15 hover:bg-white/25 border border-white/20 text-white/80 hover:text-white"} ${((showAberturaLogin || showAberturaAutorizacao || showAberturaIdentificacao || tutorialStep === 1 || tutorialStep === 9 || (isClienteCadastrado && (tutorialStep === 12 || tutorialStep === 14 || tutorialStep === 146 || tutorialStep === 147)) || (isRegistroDeProdutos && (tutorialStep === 15 || tutorialStep === 17 || tutorialStep === 20)) || (isFormasDePagamento && (tutorialStep === 26 || tutorialStep === 27 || tutorialStep === 28)) || (isEnvioImpressaoCupom && tutorialStep === 34) || (isLocalizarPedidoDoDelivery && tutorialStep === 40) || (isConvenio && (tutorialStep === 44 || tutorialStep === 45 || tutorialStep === 46)) || ((isLiberacaoComReceita || isLiberacaoManual) && tutorialStep === 48) || (isConsultaDePreco && tutorialStep === 51) || (isCancelamentoParcial && (tutorialStep === 56 || tutorialStep === 58 || tutorialStep === 62)) || (isCancelamentoTotal && tutorialStep === 67) || (isDdg && tutorialStep === 75) || (isEstorno && [83, 87, 89].includes(tutorialStep)) || (isTrocaDeMercadoria && (tutorialStep === 98 || tutorialStep === 101)) || (isReimpressaoDeComprovantes && tutorialStep === 109) || (isDetalheDaVenda && tutorialStep === 114) || etapaLeituraX === 4 || (isSaidaDoOperador && tutorialStep === 128) || (isFechamentoDeCaixa && tutorialStep === 134) || (isEncantometro && (tutorialStep === 136 || tutorialStep === 155)) || (isPbm && (tutorialStep === 141 || tutorialStep === 143)) || (isRegistroDeItensDePedidos && [150, 152, 154].includes(tutorialStep)))) && !(bannerConclusaoVisivel && rotuloProximo === "Concluir") ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           >
             <span className="font-['Nunito_Sans',sans-serif] text-[16px] font-semibold tracking-wide">
               {rotuloProximo}
@@ -5466,7 +5488,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
                   Etapa concluída!
                 </p>
                 <p className="font-['Nunito_Sans',sans-serif] text-[18px] text-white/80 leading-relaxed max-w-[580px]" style={{ fontVariationSettings: "'YTLC' 500, 'wdth' 100" }}>
-                  Parabéns! Você concluiu o treinamento de <span className="font-bold text-white">{isSuprimentoInicial ? "Suprimento Inicial" : isSuprimentoAdicional ? "Suprimento Complementar" : isAberturaDeCaixa ? "Abertura de Caixa" : isClienteCadastrado ? "Cliente Cadastrado e Não Cadastrado" : isRegistroDeProdutos ? "Registro de Produtos" : isFormasDePagamento ? "Formas de Pagamento" : isEnvioImpressaoCupom ? "Envio e Impressão de Cupom" : isRegistroDeItensDePedidos ? "Registro de Itens de Pedidos" : isLocalizarPedidoDoDelivery ? "Localizar Pedido do Delivery" : isConvenio ? "Convênios" : isLiberacaoComReceita ? "Liberação de Medicamento Controlado com Receita" : isLiberacaoManual ? "Liberação de Medicamento Controlado Sem Receita" : isConsultaDePreco ? "Consulta de Preço" : isCancelamentoParcial ? "Cancelamento Parcial" : isCancelamentoTotal ? "Cancelamento Total" : isDdg ? "DDG (Desconto Gerencial)" : isEstorno ? "Estorno" : isTrocaDeMercadoria ? "Troca de Mercadoria" : isReimpressaoDeComprovantes ? "Reimpressão de Comprovantes" : isDetalheDaVenda ? "Detalhe da Venda" : isRelatorios ? "Relatórios" : isSaidaDoOperador ? "Saída do Operador" : isFechamentoDeCaixa ? "Fechamento de Caixa" : isEncantometro ? "Encantômetro" : isPbm ? "PBM" : "Sangria de Caixa"}</span>. {isClienteCadastrado ? "Agora você está pronto para iniciar vendas identificando ou não os clientes." : isRegistroDeProdutos ? "Agora você está pronto para adicionar itens durante o processo de venda." : isFormasDePagamento ? "Agora você está pronto para receber pagamentos em Dinheiro, PIX, Débito ou Crédito." : isEnvioImpressaoCupom ? "Agora você está pronto para emitir o cupom fiscal por e-mail ou impressão, conforme a escolha do cliente." : isRegistroDeItensDePedidos ? "Agora você está pronto para localizar pedidos pelo CPF do cliente, digitado no pinpad ou no PDV, ou pela filipeta de ofertas, e carregar seus itens automaticamente no caixa." : isLocalizarPedidoDoDelivery ? "Agora você está pronto para localizar pedidos de delivery pela OV e carregar automaticamente o cliente e os itens já pagos." : isConvenio ? "Agora você está pronto para identificar clientes conveniados e aplicar os benefícios do convênio na venda." : isLiberacaoComReceita ? "Agora você está pronto para autenticar a receita de medicamentos controlados e adicioná-los à venda." : isLiberacaoManual ? "Agora você está pronto para acionar a autorização de um gerente e liberar medicamentos controlados sem receita apresentada." : isConsultaDePreco ? "Agora você está pronto para consultar o preço e as informações de um produto sem adicioná-lo à venda." : isCancelamentoParcial ? "Agora você está pronto para cancelar um produto específico de uma venda em andamento, mantendo os demais itens registrados." : isCancelamentoTotal ? "Agora você está pronto para cancelar uma venda inteira, com a autorização do gerente, removendo todos os produtos registrados." : isDdg ? "Agora você está pronto para aplicar o desconto do gerente a um produto da venda, dentro dos limites definidos." : isEstorno ? "Agora você está pronto para estornar vendas pagas com PIX ou cartão, com a autorização do gerente." : isTrocaDeMercadoria ? "Agora você está pronto para realizar a troca de um produto durante uma nova venda, utilizando o Vale Troca." : isReimpressaoDeComprovantes ? "Agora você está pronto para consultar a Fita Detalhe e reimprimir o cupom fiscal de uma venda, com a autorização do gerente." : isDetalheDaVenda ? "Agora você está pronto para consultar, pela Fita Detalhe, as vendas realizadas no PDV em uma data, com a autorização do gerente." : isRelatorios ? "Agora você está pronto para emitir a Leitura X do operador e do dia, com a autorização do gerente." : isSaidaDoOperador ? "Agora você está pronto para encerrar sua sessão no PDV ao fim do seu turno." : isFechamentoDeCaixa ? "Agora você está pronto para fechar o caixa, conferir os valores e emitir o Fechamento Z ao fim do expediente." : isEncantometro ? "Agora você está pronto para orientar o cliente sobre a avaliação do atendimento no Encantômetro." : isPbm ? "Agora você está pronto para aplicar os descontos do PBM a clientes cadastrados em programas de laboratórios parceiros." : "Agora você está pronto para realizar essa operação no PDV."}
+                  Parabéns! Você concluiu o treinamento de <span className="font-bold text-white">{isSuprimentoInicial ? "Suprimento Inicial" : isSuprimentoAdicional ? "Suprimento Complementar" : isAberturaDeCaixa ? "Abertura de Caixa" : isClienteCadastrado ? "Cliente Cadastrado e Não Cadastrado" : isRegistroDeProdutos ? "Registro de Produtos" : isFormasDePagamento ? "Formas de Pagamento" : isEnvioImpressaoCupom ? "Envio e Impressão de Cupom" : isRegistroDeItensDePedidos ? "Registro de Itens de Pedidos" : isLocalizarPedidoDoDelivery ? "Localizar Pedido do Delivery" : isConvenio ? "Convênios" : isLiberacaoComReceita ? "Liberação de Medicamento Controlado com Receita" : isLiberacaoManual ? "Liberação de Medicamento Controlado Sem Receita" : isConsultaDePreco ? "Consulta de Preço" : isCancelamentoParcial ? "Cancelamento Parcial" : isCancelamentoTotal ? "Cancelamento Total" : isDdg ? "DDG (Desconto Gerencial)" : isEstorno ? "Estorno" : isTrocaDeMercadoria ? "Troca de Mercadoria" : isReimpressaoDeComprovantes ? "Reimpressão de Comprovantes" : isDetalheDaVenda ? "Detalhe da Venda" : isRelatorios ? "Relatórios" : isSaidaDoOperador ? "Saída do Operador" : isFechamentoDeCaixa ? "Fechamento de Caixa" : isEncantometro ? "Encantômetro" : isPbm ? "PBM" : "Sangria de Caixa"}</span>. {isClienteCadastrado ? "Agora você está pronto para iniciar vendas identificando ou não os clientes." : isRegistroDeProdutos ? "Agora você está pronto para adicionar itens durante o processo de venda." : isFormasDePagamento ? "Agora você está pronto para receber pagamentos em Dinheiro, PIX, Débito ou Crédito." : isEnvioImpressaoCupom ? "Agora você está pronto para emitir o cupom fiscal por e-mail ou impressão, conforme a escolha do cliente." : isRegistroDeItensDePedidos ? "Agora você está pronto para localizar pedidos pelo CPF do cliente, digitado no pinpad ou no PDV, ou pela filipeta de ofertas, e carregar seus itens automaticamente no caixa." : isLocalizarPedidoDoDelivery ? "Agora você está pronto para localizar pedidos de delivery pela OV e carregar automaticamente o cliente e os itens já pagos." : isConvenio ? "Agora você está pronto para identificar clientes conveniados e aplicar os benefícios do convênio na venda." : isLiberacaoComReceita ? "Agora você está pronto para autenticar a receita de medicamentos controlados e adicioná-los à venda." : isLiberacaoManual ? "Agora você está pronto para acionar a autorização de um gerente e liberar medicamentos controlados sem receita apresentada." : isConsultaDePreco ? "Agora você está pronto para consultar o preço e as informações de um produto sem adicioná-lo à venda." : isCancelamentoParcial ? "Agora você está pronto para cancelar um produto específico de uma venda em andamento, mantendo os demais itens registrados." : isCancelamentoTotal ? "Agora você está pronto para cancelar uma venda inteira, com a autorização do gerente, removendo todos os produtos registrados." : isDdg ? "Agora você está pronto para aplicar o desconto do gerente a um produto da venda, dentro dos limites definidos." : isEstorno ? "Agora você está pronto para estornar vendas pagas com PIX ou cartão, com a autorização do gerente." : isTrocaDeMercadoria ? "Agora você está pronto para realizar a troca de um produto durante uma nova venda, utilizando o Vale Troca." : isReimpressaoDeComprovantes ? "Agora você está pronto para consultar a Fita Detalhe e reimprimir o cupom fiscal de uma venda, com a autorização do gerente." : isDetalheDaVenda ? "Agora você está pronto para consultar, pela Fita Detalhe, as vendas realizadas no PDV em uma data, com a autorização do gerente." : isRelatorios ? "Agora você está pronto para emitir a Leitura X do operador e do dia, com a autorização do gerente." : isSaidaDoOperador ? "Agora você está pronto para encerrar sua sessão no PDV ao fim do seu turno." : isFechamentoDeCaixa ? "Agora você está pronto para fechar o caixa, conferir os valores e emitir o Fechamento Z ao fim do expediente." : isEncantometro ? "Agora você está pronto para orientar o cliente sobre a avaliação do atendimento, seja na tela do Encantômetro ou no pinpad." : isPbm ? "Agora você está pronto para aplicar os descontos do PBM a clientes cadastrados em programas de laboratórios parceiros." : "Agora você está pronto para realizar essa operação no PDV."}
                 </p>
               </div>
             </div>
