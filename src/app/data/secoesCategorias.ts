@@ -115,7 +115,7 @@ export const secoesCategorias: CategoriaSecaoData[] = [
     cards: [
       {
         titulo: "Consulta de Preço",
-        descricao: "A consulta de preço permite verificar o valor e as informações de um produto sem adicioná-lo à venda. Para realizar a consulta, o operador deve selecionar a opção Consulta Item e escanear ou digitar o código de barras do produto. O sistema exibirá os dados correspondentes na tela, permitindo esclarecer dúvidas sobre o item antes de prosseguir com o atendimento.",
+        descricao: "A consulta de preço permite verificar o valor e as informações de um produto sem adicioná-lo à venda. Para realizar a consulta, o operador deve selecionar a opção Consulta Item e, após a autorização do gerente, escanear ou digitar o código de barras do produto. O sistema exibirá os dados correspondentes na tela, permitindo esclarecer dúvidas sobre o item antes de prosseguir com o atendimento.",
         slug: "consulta-de-preco"
       },
       {

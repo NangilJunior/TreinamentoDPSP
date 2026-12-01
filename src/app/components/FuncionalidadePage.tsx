@@ -142,7 +142,7 @@ const funcionalidadesContent: Record<string, FuncionalidadeContent> = {
   },
   "consulta-de-preco": {
     titulo: "Consulta de Preço",
-    conteudo: "Para consultar um produto, o operador deve selecionar Consulta Item no teclado e, em seguida, escanear ou digitar seu código de barras. O sistema exibirá na tela as informações e o preço do produto consultado. A consulta não adiciona o produto à venda.",
+    conteudo: "Para consultar um produto, o operador deve selecionar Consulta Item no teclado e, após a autorização do gerente, escanear ou digitar seu código de barras. O sistema exibirá na tela as informações e o preço do produto consultado. A consulta não adiciona o produto à venda.",
     hasPDV: true
   },
   "cancelamento-parcial": {
@@ -930,7 +930,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
       (isLocalizarPedidoDoDelivery && tutorialStep === 40) ||
       (isConvenio && (tutorialStep === 44 || tutorialStep === 45 || tutorialStep === 46 || tutorialStep === 144)) ||
       ((isLiberacaoComReceita || isLiberacaoManual) && (tutorialStep === 2 || tutorialStep === 48)) ||
-      (isConsultaDePreco && (tutorialStep === 49 || tutorialStep === 51)) ||
+      (isConsultaDePreco && [49, 51, 156].includes(tutorialStep)) ||
       (isCancelamentoParcial && [54, 56, 57, 58, 62].includes(tutorialStep)) ||
       (isCancelamentoTotal && (tutorialStep === 65 || tutorialStep === 67)) ||
       (isDdg && (tutorialStep === 70 || tutorialStep === 75)) ||
@@ -2896,6 +2896,11 @@ function PDVSimulator({ slug }: { slug?: string }) {
           <ReceitaScreen numero={receitaNumero} numeroCompleto={receitaNumero.length === RECEITA_EXEMPLO.length} semReceita={isLiberacaoManual} />
         </div>
       )}
+      {/* Consulta de Preço - autorização do gerente (passo 156) logo após a
+          tecla [L] Consulta Item, antes da leitura do produto (passo 49). */}
+      {isTrainingMode && isConsultaDePreco && tutorialStep === 156 && (
+        <SangriaFlow onAuthComplete={() => setTutorialStep(49)} trilha="Consulta Item" />
+      )}
       {isConsultaDePreco && tutorialStep === 49 && (
         <div className="absolute inset-0 z-[40] rounded-[20px] overflow-hidden">
           <ConsultaValorInputScreen />
@@ -4056,7 +4061,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
                   Consulte o preço de um produto
                 </p>
                 <p className="font-['Nunito_Sans',sans-serif] text-[20px] text-[rgba(255,255,255,0.8)] leading-[1.6]" style={{ fontVariationSettings: "'YTLC' 500, 'wdth' 100" }}>
-                  Para consultar as informações de um produto, sem adicioná-lo à venda, pressione a tecla <span className="font-bold text-white">[L] Consulta Item</span> no teclado virtual.
+                  Para consultar as informações de um produto, sem adicioná-lo à venda, pressione a tecla <span className="font-bold text-white">[L] Consulta Item</span> no teclado virtual. Em seguida, será necessária a autorização do gerente.
                 </p>
               </div>
               {/* Botão Consulta Item ilustração */}
@@ -4732,7 +4737,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
         {!isKeyboardSplit && (
         <div className="absolute top-[calc(100%+16px)] left-0 right-0 z-[50] flex flex-col gap-[16px]">
           {/* Banner Ação do Gerente - abaixo do PDV */}
-          {(tutorialStep === 4 || showAberturaGerenteMatricula || showAberturaGerenteSenha || (isCancelamentoParcial && tutorialStep === 54) || (isCancelamentoTotal && tutorialStep === 65) || (isDdg && tutorialStep === 70) || (isEstorno && tutorialStep === 77) || (isTrocaDeMercadoria && tutorialStep === 92) || (isReimpressaoDeComprovantes && tutorialStep === 103) || (isDetalheDaVenda && tutorialStep === 111) || etapaLeituraX === 2 || (isSaidaDoOperador && tutorialStep === 127) || (isFechamentoDeCaixa && tutorialStep === 131)) && (
+          {(tutorialStep === 4 || showAberturaGerenteMatricula || showAberturaGerenteSenha || (isCancelamentoParcial && tutorialStep === 54) || (isCancelamentoTotal && tutorialStep === 65) || (isDdg && tutorialStep === 70) || (isEstorno && tutorialStep === 77) || (isTrocaDeMercadoria && tutorialStep === 92) || (isReimpressaoDeComprovantes && tutorialStep === 103) || (isDetalheDaVenda && tutorialStep === 111) || (isConsultaDePreco && tutorialStep === 156) || etapaLeituraX === 2 || (isSaidaDoOperador && tutorialStep === 127) || (isFechamentoDeCaixa && tutorialStep === 131)) && (
             <div className="fade-in-delay relative flex items-center gap-[24px] w-full px-[32px] py-[20px] rounded-[14px] overflow-hidden border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
               style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
               <div className="absolute left-0 top-0 bottom-0 w-[4px] bg-white/60 rounded-l-[14px]" />
@@ -4930,7 +4935,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
           )}
 
           {/* Navegação do tutorial - plataforma de treinamentos */}
-          <div className={`flex justify-between transition-opacity duration-700 ease-in-out ${escaneamentoDestino === null && (showAberturaLogin || showAberturaAutorizacao || showAberturaIdentificacao || showEntradaOperadorMatricula || showEntradaOperadorSenha || tutorialStep > 0) && tutorialStep !== 4 && tutorialStep !== 10 && !(isCancelamentoParcial && tutorialStep === 54) && !(isCancelamentoTotal && tutorialStep === 65) && !(isDdg && tutorialStep === 70) && !(isEstorno && [77, 82, 88].includes(tutorialStep)) && !(isTrocaDeMercadoria && tutorialStep === 92) && !(isReimpressaoDeComprovantes && tutorialStep === 103) && !(isDetalheDaVenda && tutorialStep === 111) && etapaLeituraX !== 2 && etapaLeituraX !== 3 && !(isSaidaDoOperador && tutorialStep === 127) && !(isFechamentoDeCaixa && (tutorialStep === 131 || tutorialStep === 132)) && !(isEncantometro && tutorialStep === 135) && !(isClienteCadastrado && tutorialStep === 148) && !(isRegistroDeItensDePedidos && tutorialStep === 151) ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+          <div className={`flex justify-between transition-opacity duration-700 ease-in-out ${escaneamentoDestino === null && (showAberturaLogin || showAberturaAutorizacao || showAberturaIdentificacao || showEntradaOperadorMatricula || showEntradaOperadorSenha || tutorialStep > 0) && tutorialStep !== 4 && tutorialStep !== 10 && !(isCancelamentoParcial && tutorialStep === 54) && !(isCancelamentoTotal && tutorialStep === 65) && !(isDdg && tutorialStep === 70) && !(isEstorno && [77, 82, 88].includes(tutorialStep)) && !(isTrocaDeMercadoria && tutorialStep === 92) && !(isReimpressaoDeComprovantes && tutorialStep === 103) && !(isDetalheDaVenda && tutorialStep === 111) && !(isConsultaDePreco && tutorialStep === 156) && etapaLeituraX !== 2 && etapaLeituraX !== 3 && !(isSaidaDoOperador && tutorialStep === 127) && !(isFechamentoDeCaixa && (tutorialStep === 131 || tutorialStep === 132)) && !(isEncantometro && tutorialStep === 135) && !(isClienteCadastrado && tutorialStep === 148) && !(isRegistroDeItensDePedidos && tutorialStep === 151) ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
           {/* Botão Anterior */}
           <button
             data-tutorial-nav="anterior"
@@ -5367,7 +5372,7 @@ function PDVSimulator({ slug }: { slug?: string }) {
           highlightConvenio={isConvenio && tutorialStep === 2}
           onConvenioPress={isConvenio && tutorialStep === 2 ? () => { setTutorialStep(41); setShowKeyboard(false); } : undefined}
           highlightConsultaItem={isConsultaDePreco && tutorialStep === 2}
-          onConsultaItemPress={isConsultaDePreco && tutorialStep === 2 ? () => { setTutorialStep(49); setShowKeyboard(false); } : undefined}
+          onConsultaItemPress={isConsultaDePreco && tutorialStep === 2 ? () => { setTutorialStep(156); setShowKeyboard(false); } : undefined}
           highlightLimpa={isConsultaDePreco && tutorialStep === 50}
           highlightDdg={isDdg && tutorialStep === 68}
           highlightSaidaOperador={isSaidaDoOperador && tutorialStep === 125}
